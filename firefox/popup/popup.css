@@ -1,0 +1,695 @@
+/* ====================================================================
+   LexiBox popup styles — dark amber theme (v1.2).
+   The palette lives in the custom properties below and is UNCHANGED;
+   the polish comes from depth (black-alpha shadows), radii, spacing
+   and motion — never from new colors.
+   ==================================================================== */
+
+:root {
+  --bg:            #202124;  /* popup background              */
+  --surface:       #292A2D;  /* cards, inputs                 */
+  --surface-hover: #35363A;  /* hover states                  */
+  --border:        #3C4043;
+  --text:          #E8EAED;
+  --text-dim:      #9AA0A6;
+  --accent:        #FFB74D;  /* warm amber — CTA & highlights */
+  --accent-hover:  #FFC66E;
+  --on-accent:     #202124;  /* text on amber buttons         */
+  --danger:        #F28B82;
+  --success:       #81C995;
+
+  /* English UI: system stack. Persian: system fallbacks, no downloads. */
+  --font-ui:   system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-fa:   "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  /* Depth only — pure black alpha, no new hues. */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 10px 26px rgba(0, 0, 0, 0.40);
+  --ring:      0 0 0 3px rgba(255, 183, 77, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+/* The hidden attribute always wins, even over display:flex rules. */
+[hidden] { display: none !important; }
+
+/* Popup geometry: fixed width, internal scrolling, capped height. */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 380px;
+  min-height: 480px;
+  max-height: 600px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* the word list scrolls internally, not the popup */
+}
+
+/* Amber 2 px focus ring for keyboard users (Enter/Space are native on buttons). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Top bar: brand + segmented tab control                             */
+/* ------------------------------------------------------------------ */
+
+.topbar {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: 0.4px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.tab:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Active tab: solid amber pill — bold, clean, same palette. */
+.tab.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab.active:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.count-badge {
+  margin-left: 5px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tab.active .count-badge { color: var(--on-accent); }
+
+/* ------------------------------------------------------------------ */
+/* Layout                                                             */
+/* ------------------------------------------------------------------ */
+
+main {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  animation: panel-in 160ms ease;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Translate panel may scroll if a very long result fills the popup. */
+#panel-translate {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Inputs and buttons                                                 */
+/* ------------------------------------------------------------------ */
+
+.translate-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.word-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.word-input::placeholder { color: var(--text-dim); }
+
+.word-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+  background: var(--surface-hover);
+}
+
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease,
+              color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.btn.primary:active:not(:disabled) { transform: translateY(0); }
+
+.btn:disabled { cursor: default; opacity: 0.55; }
+
+/* "✓ In your list" state of the primary add button. */
+.btn.added {
+  opacity: 1;
+  background: rgba(129, 201, 149, 0.14);
+  border-color: rgba(129, 201, 149, 0.45);
+  color: var(--success);
+  box-shadow: none;
+}
+
+.btn.added:hover:not(:disabled) {
+  background: rgba(129, 201, 149, 0.14);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn.secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn.secondary:hover {
+  background: var(--surface-hover);
+  border-color: var(--text-dim);
+}
+
+.btn.block { width: 100%; }
+
+/* Round icon buttons (speaker, trash, export). */
+.icon-btn {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font: inherit;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease,
+              border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-hover);
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.icon-btn:active:not(:disabled) { transform: scale(0.94); }
+
+.icon-btn svg { display: block; }
+
+.speaker-lg { width: 42px; height: 42px; }
+
+/* Two-step delete: the trash button becomes a red "Delete?" confirm pill.
+   Declared AFTER the dimming rules below so it always stays fully visible. */
+.icon-btn.confirming {
+  width: auto;
+  min-width: 78px;
+  border-radius: 999px;
+  padding: 0 13px;
+  background: rgba(242, 139, 130, 0.14);
+  border-color: var(--danger);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 1;
+}
+
+.icon-btn.confirming:hover {
+  background: rgba(242, 139, 130, 0.24);
+  border-color: var(--danger);
+  color: var(--danger);
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Result card                                                        */
+/* ------------------------------------------------------------------ */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow-md);
+  transition: opacity 160ms ease;
+}
+
+/* Live translation in flight: keep the previous word visible, dimmed. */
+.card.updating { opacity: 0.55; }
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.result-word {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  overflow-wrap: break-word;
+  /* Pinned left so a Persian word (dir=rtl attr) still hugs the left edge. */
+  text-align: left;
+}
+
+.result-word.is-fa {
+  font-family: var(--font-fa);
+  letter-spacing: 0;
+}
+
+/* Direction chip (EN → FA / FA → EN) beside the result word. */
+.dir-chip {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--text-dim);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
+.meaning-fa {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-fa);
+  font-size: 17px;
+  line-height: 1.9;
+  overflow-wrap: break-word; /* Persian strings may wrap, never clip */
+  text-align: right;
+}
+
+/* English meaning (FA→EN results) — mirror the layout back to LTR. */
+.meaning-fa.is-en {
+  font-family: var(--font-ui);
+  font-size: 15.5px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+#add-btn { margin-top: 14px; }
+
+.result-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+.error-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Small technical diagnostics line under the friendly error message:
+   shows which translation providers failed and why. */
+.error-detail {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+
+/* ------------------------------------------------------------------ */
+/* Loading skeleton                                                   */
+/* ------------------------------------------------------------------ */
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sk-line {
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg,
+              var(--surface-hover) 25%, #3F4045 50%, var(--surface-hover) 75%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.2s linear infinite;
+}
+
+.sk-title   { height: 22px; width: 42%; }
+.sk-meaning { height: 16px; width: 72%; }
+.sk-btn     { height: 40px; width: 100%; border-radius: 11px; margin-top: 2px; }
+
+@keyframes sk-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Word list                                                          */
+/* ------------------------------------------------------------------ */
+
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  pointer-events: none;
+  display: block;
+}
+
+.search-input {
+  width: 100%;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 14px 9px 34px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.search-input::placeholder { color: var(--text-dim); }
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+  background: var(--surface-hover);
+}
+
+.word-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 2px 2px 0; /* breathing room for focus rings */
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.word-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+/* Row hover/focus highlight. */
+.word-row:hover,
+.word-row:focus-within {
+  background: var(--surface-hover);
+  border-color: var(--text-dim);
+}
+
+.word-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.word-en {
+  font-weight: 700;
+  font-size: 15px;
+  overflow-wrap: break-word;
+  /* Pinned left so a Persian word (dir=rtl attr) still hugs the left edge. */
+  text-align: left;
+}
+
+.word-en.is-fa {
+  font-family: var(--font-fa);
+}
+
+.word-fa {
+  margin-top: 3px;
+  font-family: var(--font-fa);
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-dim);
+  overflow-wrap: break-word;
+  /* The element already carries dir="rtl" (set in buildRow); this makes the
+     right alignment explicit so the Persian meaning is always راست‌چین, even
+     if a future edit ever drops the attribute. */
+  text-align: right;
+}
+
+/* English meaning row (FA→EN words saved to the list) — LTR mirror. */
+.word-fa.is-en {
+  font-family: var(--font-ui);
+  text-align: left;
+}
+
+.word-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* Row buttons rest quietly; they light up on hover/focus. */
+.word-actions .icon-btn {
+  width: 32px;
+  height: 32px;
+  opacity: 0.55;
+}
+
+.word-row:hover .word-actions .icon-btn,
+.word-row:focus-within .word-actions .icon-btn {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* "No matches" + empty state                                         */
+/* ------------------------------------------------------------------ */
+
+.no-results {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-dim);
+  font-size: 13.5px;
+}
+
+.no-match-term {
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.empty-state {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-dim);
+}
+
+.empty-icon { color: var(--border); margin-bottom: 6px; }
+
+.empty-title {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.empty-hint {
+  font-size: 12.5px;
+  max-width: 280px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Credit footer                                                      */
+/* ------------------------------------------------------------------ */
+
+.credit {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  padding: 7px 16px 8px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 10.5px;
+  line-height: 1.6;
+  user-select: none;
+}
+
+.credit-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.credit-rights {
+  letter-spacing: 0.4px;
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------ */
+/* Toast                                                              */
+/* ------------------------------------------------------------------ */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 52px; /* clears the credit footer */
+  transform: translateX(-50%) translateY(8px);
+  max-width: 340px;
+  padding: 9px 14px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 10;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

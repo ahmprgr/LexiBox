@@ -1,0 +1,17 @@
+# Store packages are published via GitHub Releases, not git
+*.zip
+*.crx
+*.xpi
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Node (in case tooling is added later)
+node_modules/

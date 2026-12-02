@@ -1,0 +1,30 @@
+{
+  "manifest_version": 2,
+  "name": "LexiBox — EN→FA Word Saver",
+  "version": "1.4.1",
+  "description": "Type an English or Persian word to get its meaning in the other language, save words to your list, and right-click any selection on a page to translate it inline. Design and developed by ahmprgr in NickCode devteam — all rights reserved.",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "activeTab",
+    "https://translate.googleapis.com/*",
+    "https://clients5.google.com/*",
+    "https://translate.google.com/*",
+    "https://api.mymemory.translated.net/*"
+  ],
+  "background": { "scripts": ["shared/translate-core.js", "background.js"] },
+  "browser_action": {
+    "default_title": "LexiBox",
+    "default_popup": "popup/popup.html"
+  },
+  "icons": { "48": "icons/icon-48.png", "96": "icons/icon-96.png" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lexibox@example.com",
+      "strict_min_version": "86.0",
+      "data_collection_permissions": {
+        "required": ["websiteContent", "searchTerms"]
+      }
+    }
+  }
+}

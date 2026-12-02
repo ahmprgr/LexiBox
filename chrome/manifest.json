@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "LexiBox — EN↔FA Word Saver",
+  "version": "1.4.2",
+  "description": "Translate English↔Persian as you type, save words, and translate any selection via right-click. By ahmprgr — NickCode devteam.",
+  "minimum_chrome_version": "121",
+  "permissions": ["storage", "contextMenus", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://translate.googleapis.com/*",
+    "https://clients5.google.com/*",
+    "https://translate.google.com/*",
+    "https://api.mymemory.translated.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["shared/translate-core.js", "background.js"]
+  },
+  "action": {
+    "default_title": "LexiBox",
+    "default_popup": "popup/popup.html"
+  },
+  "icons": { "48": "icons/icon-48.png", "96": "icons/icon-96.png" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ahm.prgr.01bin.dev.89@gmail.com",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": ["websiteContent", "searchTerms"]
+      }
+    }
+  }
+}

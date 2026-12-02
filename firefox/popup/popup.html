@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Tell Firefox to render form controls in dark mode too (prevents a white flash). -->
+  <meta name="color-scheme" content="dark">
+  <title>LexiBox</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <!-- ================= Top bar: brand + segmented tab control ================= -->
+  <header class="topbar">
+    <div class="brand" aria-hidden="true">
+      <span class="brand-mark">L</span>
+      <span class="brand-name">LexiBox</span>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="LexiBox tabs">
+      <button class="tab active" id="tab-translate" type="button" role="tab"
+              aria-selected="true" aria-controls="panel-translate">
+        Translate
+      </button>
+      <button class="tab" id="tab-list" type="button" role="tab"
+              aria-selected="false" aria-controls="panel-list">
+        Word List<span id="list-count" class="count-badge">(0)</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============================ Translate tab ============================ -->
+    <section id="panel-translate" class="panel" role="tabpanel" aria-labelledby="tab-translate">
+
+      <!-- Translation also runs live while typing; the button/Enter just skips the debounce wait.
+           dir=auto: the input mirrors itself for Persian typing. -->
+      <form id="translate-form" class="translate-form" autocomplete="off">
+        <input id="word-input" class="word-input" type="text" dir="auto"
+               placeholder="Type an English or Persian word…" aria-label="Word to translate"
+               spellcheck="false" enterkeyhint="search">
+        <button id="translate-btn" class="btn primary" type="submit">Translate</button>
+      </form>
+
+      <!-- Result card: skeleton while loading, then the result, or an inline error.
+           While a live re-translation is in flight the previous result stays on
+           screen, dimmed via the .updating class. -->
+      <div id="result-card" class="card" role="status" aria-live="polite" hidden>
+
+        <div id="result-skeleton" class="skeleton" hidden aria-hidden="true">
+          <div class="sk-line sk-title"></div>
+          <div class="sk-line sk-meaning"></div>
+          <div class="sk-line sk-btn"></div>
+        </div>
+
+        <div id="result-content" hidden>
+          <div class="result-head">
+            <div id="result-word" class="result-word"></div>
+            <!-- Direction chip: EN → FA or FA → EN (set by popup.js). -->
+            <span id="result-dir" class="dir-chip" hidden></span>
+            <button id="speak-btn" class="icon-btn speaker-lg" type="button" aria-label="Play pronunciation">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Persian meaning, right-to-left. Wrapping is allowed so it is never clipped.
+               For FA→EN results popup.js flips this element to dir=ltr + .is-en. -->
+          <div id="result-fa" class="meaning-fa" dir="rtl" lang="fa"></div>
+
+          <button id="add-btn" class="btn primary block" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add to Word List</span>
+          </button>
+        </div>
+
+        <div id="result-error" class="result-error" role="alert" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div class="error-text">
+            <div>Translation failed — check your connection.</div>
+            <!-- Technical diagnostics filled in by popup.js: shows exactly
+                 which translation providers failed and why. -->
+            <div id="result-error-detail" class="error-detail" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ Word List tab ============================ -->
+    <section id="panel-list" class="panel" role="tabpanel" aria-labelledby="tab-list" hidden>
+
+      <!-- Search filters the saved list live (English word or Persian meaning). -->
+      <div class="list-toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+          </svg>
+          <input id="search-input" class="search-input" type="search" dir="auto"
+                 placeholder="Search words…" aria-label="Search saved words"
+                 autocomplete="off" spellcheck="false">
+        </div>
+        <button id="export-btn" class="icon-btn" type="button"
+                aria-label="Export list as JSON" title="Export list (JSON)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Rows are built by popup.js (textContent only — XSS-safe). -->
+      <ul id="word-list" class="word-list" aria-label="Saved words"></ul>
+
+      <!-- Shown when the list has words but none match the current search.
+           The term itself is dir=auto so Persian searches read correctly. -->
+      <div id="no-results" class="no-results" hidden>
+        <span>No matches for</span><bdi id="no-match-term" class="no-match-term" dir="auto"></bdi>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <svg class="empty-icon" viewBox="0 0 24 24" width="36" height="36" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 8v13H3V8"></path>
+          <path d="M1 3h22v5H1z"></path>
+          <path d="M10 12h4"></path>
+        </svg>
+        <div class="empty-title">No words yet — go translate something!</div>
+        <div class="empty-hint">
+          Type a word in English or Persian on the Translate tab — the meaning
+          appears as you type, in the other language — then tap “Add to Word
+          List”. Your list syncs with your Firefox account.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Credit footer — visible on both tabs. -->
+  <footer class="credit" role="contentinfo">
+    <div class="credit-line">
+      Design and developed by <span class="credit-name">ahmprgr</span> in
+      <span class="credit-name">NickCode</span> devteam
+    </div>
+    <div class="credit-rights">All rights reserved</div>
+  </footer>
+
+  <!-- Single reusable toast for quota / storage notices. -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Shared translation core (also used by the background page) -->
+  <script src="../shared/translate-core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
